@@ -15,6 +15,9 @@ test_that("Translates control flow and helpers", {
   python_code <- paste(
     "values = [1, 2, 3]",
     "count = len(values)",
+    "lookup = {'a': 1, 'b': 2}",
+    "values.append(4)",
+    "values.extend([5, 6])",
     "for i in range(1, 4):",
     "    if i == 2:",
     "        print(i)",
@@ -22,6 +25,14 @@ test_that("Translates control flow and helpers", {
     "        print(i)",
     "    else:",
     "        print(0)",
+    "if count is None:",
+    "    print('none')",
+    "if count is not None:",
+    "    print('some')",
+    "if 2 in values:",
+    "    print('in')",
+    "if 9 not in values:",
+    "    print('not in')",
     "while count > 0:",
     "    count = count - 1",
     sep = "\n"
@@ -30,10 +41,17 @@ test_that("Translates control flow and helpers", {
 
   expect_true(grepl("values <- c\\(1, 2, 3\\)", translated))
   expect_true(grepl("count <- length\\(values\\)", translated))
+  expect_true(grepl("lookup <- list\\(a = 1, b = 2\\)", translated))
+  expect_true(grepl("values <- c\\(values, 4\\)", translated))
+  expect_true(grepl("values <- c\\(values, c\\(5, 6\\)\\)", translated))
   expect_true(grepl("for \\(i in seq\\(1, 4 - 1\\)\\) \\{", translated))
   expect_true(grepl("^\\s*if \\(i == 2\\) \\{", translated, perl = TRUE))
   expect_true(grepl("^\\s*else if \\(i == 3\\) \\{", translated, perl = TRUE))
   expect_true(grepl("^\\s*else \\{", translated, perl = TRUE))
+  expect_true(grepl("if \\(is.null\\(count\\)\\) \\{", translated))
+  expect_true(grepl("if \\(!is.null\\(count\\)\\) \\{", translated))
+  expect_true(grepl("if \\(2 %in% values\\) \\{", translated))
+  expect_true(grepl("if \\(!\\(9 %in% values\\)\\) \\{", translated))
   expect_true(grepl("^\\s*while \\(count > 0\\) \\{", translated, perl = TRUE))
   expect_true(grepl("^\\s*\\}$", translated, perl = TRUE))
 })
