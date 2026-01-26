@@ -15,6 +15,7 @@ The package provides a set of functions that map common Python constructs (e.g.,
 - **Variable Conversion**: Automatically converts Python variable assignments (e.g., `x = [1, 2, 3]`) into their R equivalents (e.g., `x <- c(1, 2, 3)`).
 - **Function Definitions**: Translates Python function definitions into R function syntax, making it easier to adapt Python code into R.
 - **Boolean and None Translation**: Converts Python booleans (`True`, `False`) and `None` into R equivalents (`TRUE`, `FALSE`, `NULL`).
+- **Control Flow and Helpers**: Converts basic `if`/`elif`/`else` blocks, `for`/`while` loops with `range()`, and helpers like `len()` into R equivalents (including closing braces), plus common idioms like `is None`, `in`/`not in`, list `append`/`extend`, and simple dict literals.
 
 ## Installation
 
@@ -77,4 +78,3 @@ We welcome contributions! Check out our [CONTRIBUTING.md](CONTRIBUTING.md) for g
 ## **License**
 
 This project is licensed under the MIT License. See the [LICENSE](LICENSE.md) file for details.
-
