@@ -11,3 +11,25 @@ test_that("Basic Python to R translation", {
   expect_true(grepl("x <- array\\(c\\(1, 2, 3\\)\\)", translated))
 })
 
+test_that("Translates control flow and helpers", {
+  python_code <- paste(
+    "values = [1, 2, 3]",
+    "count = len(values)",
+    "for i in range(1, 4):",
+    "    if i == 2:",
+    "        print(i)",
+    "    elif i == 3:",
+    "        print(i)",
+    "    else:",
+    "        print(0)",
+    sep = "\n"
+  )
+  translated <- translate_python_to_r(python_code)
+
+  expect_true(grepl("values <- c\\(1, 2, 3\\)", translated))
+  expect_true(grepl("count <- length\\(values\\)", translated))
+  expect_true(grepl("for \\(i in seq\\(1, 4 - 1\\)\\) \\{", translated))
+  expect_true(grepl("^\\s*if \\(i == 2\\) \\{", translated, perl = TRUE))
+  expect_true(grepl("^\\s*else if \\(i == 3\\) \\{", translated, perl = TRUE))
+  expect_true(grepl("^\\s*else \\{", translated, perl = TRUE))
+})
