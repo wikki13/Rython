@@ -22,6 +22,8 @@ test_that("Translates control flow and helpers", {
     "        print(i)",
     "    else:",
     "        print(0)",
+    "while count > 0:",
+    "    count = count - 1",
     sep = "\n"
   )
   translated <- translate_python_to_r(python_code)
@@ -32,4 +34,21 @@ test_that("Translates control flow and helpers", {
   expect_true(grepl("^\\s*if \\(i == 2\\) \\{", translated, perl = TRUE))
   expect_true(grepl("^\\s*else if \\(i == 3\\) \\{", translated, perl = TRUE))
   expect_true(grepl("^\\s*else \\{", translated, perl = TRUE))
+  expect_true(grepl("^\\s*while \\(count > 0\\) \\{", translated, perl = TRUE))
+  expect_true(grepl("^\\s*\\}$", translated, perl = TRUE))
+})
+
+test_that("Closes blocks for function definitions", {
+  python_code <- paste(
+    "def add_one(x):",
+    "    return x + 1",
+    "total = add_one(3)",
+    sep = "\n"
+  )
+  translated <- translate_python_to_r(python_code)
+
+  expect_true(grepl("^add_one <- function\\(x\\) \\{", translated, perl = TRUE))
+  expect_true(grepl("^\\s*return\\(x \\+ 1\\)", translated, perl = TRUE))
+  expect_true(grepl("^\\s*\\}$", translated, perl = TRUE))
+  expect_true(grepl("^total <- add_one\\(3\\)", translated, perl = TRUE))
 })
